@@ -10,6 +10,7 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import com.mojang.logging.LogUtils;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.ObjectiveArgument;
@@ -33,7 +34,7 @@ public abstract class StatisticsUpdater {
     protected void registerCommand(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 Commands.literal("scoreboard")
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .then(Commands.literal("objectives")
                                 .then(Commands.literal("update")
                                         .then(Commands.argument("objective", ObjectiveArgument.objective())
@@ -88,7 +89,7 @@ public abstract class StatisticsUpdater {
                                                     MinecraftServer server = context.getSource().getServer();
                                                     UserNameToIdResolver profileCache = server.services().nameToIdCache();
 
-                                                    ScoreHolder scoreHolder = ScoreHolderArgument.getName(context, "player");
+                                                    ScoreHolder scoreHolder = ScoreHolderArgument.getName(context, "player", ScoreHolderArgument.TRACKED_PLAYERS_WILDCARD);
                                                     UUID uuid = profileCache.get(scoreHolder.getScoreboardName())
                                                             .map(NameAndId::id)
                                                             .orElseThrow(() -> new SimpleCommandExceptionType(Component.literal("No UUID could be found for the given player")).create());
